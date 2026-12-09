@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نموذج حساب الضريبة العقارية بالتكلفة الاستبدالية (المبنى والأرض المستغلة)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-alt: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --primary: #14b8a6;
+      --primary-dark: #0d9488;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --blue: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px;
+      line-height: 1.4;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ترويسة العنوان المتوسطة والمؤطرة */
+    .header-box {
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .header-box::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-bottom: 4px;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      position: relative;
+      z-index: 2;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: transparent;
+    }
+
+    /* البطاقات العامة */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid var(--border-soft);
+    }
+
+    .section-head .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 6px;
+    }
+
+    /* شبكة المدخلات المدمجة */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .field {
+      background: var(--card-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+    }
+
+    /* أزرار الاختيار المدمجة */
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .controls-row { grid-template-columns: 1fr; }
+    }
+
+    .seg-box {
+      background: var(--card-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .seg-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .seg-group {
+      display: flex;
+      gap: 5px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      padding: 5px 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* تشريح البنود في سطور قريبة ومضغوطة */
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .b-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      background: var(--card-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+
+    .b-row:nth-child(even) {
+      background: var(--card);
+    }
+
+    .b-label {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .b-name {
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .b-hint {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .b-val {
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+      direction: ltr;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .b-row.highlight-building {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+    }
+    .b-row.highlight-building .b-val,
+    .b-row.highlight-building .b-name { color: var(--blue); }
+
+    .b-row.highlight-land {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+    }
+    .b-row.highlight-land .b-val,
+    .b-row.highlight-land .b-name { color: var(--amber); }
+
+    /* التجميع النهائي */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 520px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+
+    .sum-item {
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* تصميم مميز وملون ومختلف للضريبة المستحقة الإجمالية للأرض والمبنى */
+    .sum-item.featured-gross {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #0f766e 100%);
+      border: 2px solid #c4b5fd;
+      border-radius: 10px;
+      padding: 10px 14px;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.25);
+    }
+
+    body.dark .sum-item.featured-gross {
+      background: linear-gradient(135deg, #3730a3 0%, #5b21b6 55%, #115e59 100%);
+      border-color: #a78bfa;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .sum-item.featured-gross .sum-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 12px;
+      margin-bottom: 2px;
+    }
+
+    .sum-item.featured-gross .sum-title {
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .sum-item.featured-gross .sum-sub {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 11px;
+    }
+
+    .sum-item.featured-gross .sum-num {
+      color: #fef08a;
+      font-size: 17px;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.28);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(254, 240, 138, 0.55);
+    }
+
+    .sum-item.total-net {
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+    }
+
+    .sum-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sum-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .sum-num {
+      font-size: 14.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      color: var(--primary);
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 540px) {
+      .meta-row { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0; }
+      .toolbar { display: none !important; }
+      .card, .header-box { box-shadow: none !important; break-inside: avoid; }
+      .container { gap: 6px; max-width: 100%; }
+      .b-row { padding: 3px 6px; font-size: 11px; }
+      .sum-item.featured-gross {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ترويسة العنوان -->
+    <div class="header-box">
+      <div class="header-badge">التقييم الهندسي المعتمد</div>
+      <div class="header-title">نموذج حساب الضريبة العقارية بالتكلفة الاستبدالية (للمبنى والأرض المستغلة)</div>
+      <div class="header-sub">حساب ضريبة المبنى وضريبة الأرض المستغلة وتجميعهما تلقائياً وفقاً للقانون</div>
+      <div class="toolbar">
+        <button type="button" class="btn btn-danger" onclick="resetForm()">🗑️ تفريغ الحقول</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ طباعة تقرير A4</button>
+        <button type="button" class="btn" id="themeBtn" onclick="toggleTheme()">🌙 الوضع الليلي</button>
+      </div>
+    </div>
+
+    <!-- بيانات التعريف والمدخلات الأساسية -->
+    <div class="card">
+      <div class="section-head">
+        <span>١. البيانات الأساسية والمدخلات</span>
+        <span class="tag" style="background:var(--primary-soft);color:var(--primary);">تسميع فوري</span>
+      </div>
+
+      <div class="meta-row">
+        <div class="field">
+          <label><span>اسم الممول / الجهة المالكة (اختياري)</span></label>
+          <input type="text" id="ownerName" value="شركة الدلتا للسكر" placeholder="أدخل اسم الممول أو الشركة..." />
+        </div>
+        <div class="field">
+          <label><span>بيان / عنوان العقار أو رقم الملف (اختياري)</span></label>
+          <input type="text" id="propertyDesc" value="محافظة كفر الشيخ مركز الحامول منطقة الزاوية عقار 45" placeholder="أدخل بيان أو عنوان العقار..." />
+        </div>
+      </div>
+
+      <div class="inputs-grid">
+        <div class="field">
+          <label><span>المساحة الإجمالية للمبنى</span><span>م²</span></label>
+          <input type="number" id="area" step="any" min="0" placeholder="0" oninput="handleInput()" />
+        </div>
+        <div class="field">
+          <label><span>سعر متر الإنشاء الحالي</span><span>جنيه</span></label>
+          <input type="number" id="buildingPrice" step="any" min="0" placeholder="0" oninput="handleInput()" />
+        </div>
+        <div class="field">
+          <label><span>سعر متر الأرض الحالي</span><span>جنيه</span></label>
+          <input type="number" id="landPrice" step="any" min="0" placeholder="0" oninput="handleInput()" />
+        </div>
+        <div class="field">
+          <label><span>سنة التقييم الحالية</span><span>سنة</span></label>
+          <input type="number" id="evalYear" step="1" placeholder="مثال: 2021" oninput="handleYearInput()" />
+        </div>
+        <div class="field">
+          <label><span>سنة إنشاء العقار</span><span>سنة</span></label>
+          <input type="number" id="buildYear" step="1" placeholder="مثال: 1981" oninput="handleYearInput()" />
+        </div>
+        <div class="field">
+          <label><span>العمر الزمني للمبنى</span><span>سنة</span></label>
+          <input type="number" id="buildingAge" step="any" min="0" placeholder="تلقائي أو يدوي" oninput="handleManualAge()" />
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="seg-box">
+          <div class="seg-title">نوع العقار (يحدد نسبة الصيانة وحد الإعفاء القانوني)</div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn active" id="typeCommercial" onclick="setPropertyType('commercial')">تجاري (32%)</button>
+            <button type="button" class="seg-btn" id="typeResidential" onclick="setPropertyType('residential')">سكني رئيسي (30%)</button>
+            <button type="button" class="seg-btn" id="typeAdditional" onclick="setPropertyType('additional')">عقارات إضافية (30%)</button>
+          </div>
+        </div>
+        <div class="seg-box">
+          <div class="seg-title">تطبيق حد الإعفاء القانوني المقرر</div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn active" id="exemptNo" onclick="setApplyExemption(false)">لا (0 ج)</button>
+            <button type="button" class="seg-btn" id="exemptYes" onclick="setApplyExemption(true)">نعم (تطبيق الإعفاء)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ٢. تشريح حساب ضريبة المبنى -->
+    <div class="card">
+      <div class="section-head">
+        <span>٢. حساب ضريبة المبنى بالتكلفة الاستبدالية</span>
+        <span class="tag" style="background:var(--blue-soft);color:var(--blue);">إهلاك 1.4% سنوياً</span>
+      </div>
+      <div class="breakdown-list" id="buildingRows"></div>
+    </div>
+
+    <!-- ٣. تشريح حساب ضريبة الأرض المستغلة -->
+    <div class="card">
+      <div class="section-head">
+        <span>٣. حساب ضريبة الأرض المستغلة</span>
+        <span class="tag" style="background:var(--amber-soft);color:var(--amber);">بدون إهلاك (صلاحية 100%)</span>
+      </div>
+      <div class="breakdown-list" id="landRows"></div>
+    </div>
+
+    <!-- ٤. التجميع النهائي وصافي الضريبة -->
+    <div class="card">
+      <div class="section-head">
+        <span>٤. التجميع النهائي والضريبة المستحقة</span>
+        <span class="tag" style="background:var(--primary-soft);color:var(--primary);">المبنى + الأرض</span>
+      </div>
+      <div class="summary-grid" id="summaryGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    let propertyType = 'commercial'; // commercial | residential | additional
+    let applyExemption = false; // default: لا
+    let manualAgeOverride = false;
+
+    function fmtMoney(val) {
+      if (!isFinite(val)) val = 0;
+      return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج';
+    }
+
+    function fmtPct(val) {
+      if (!isFinite(val)) val = 0;
+      return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+    }
+
+    function setPropertyType(type) {
+      propertyType = type;
+      document.getElementById('typeCommercial').classList.toggle('active', type === 'commercial');
+      document.getElementById('typeResidential').classList.toggle('active', type === 'residential');
+      document.getElementById('typeAdditional').classList.toggle('active', type === 'additional');
+      calculateAll();
+    }
+
+    function setApplyExemption(val) {
+      applyExemption = val;
+      document.getElementById('exemptNo').classList.toggle('active', !val);
+      document.getElementById('exemptYes').classList.toggle('active', val);
+      calculateAll();
+    }
+
+    function handleYearInput() {
+      const evalY = parseFloat(document.getElementById('evalYear').value);
+      const buildY = parseFloat(document.getElementById('buildYear').value);
+      if (!isNaN(evalY) && !isNaN(buildY)) {
+        const diff = Math.max(0, evalY - buildY);
+        document.getElementById('buildingAge').value = diff;
+        manualAgeOverride = false;
+      } else if (!manualAgeOverride) {
+        document.getElementById('buildingAge').value = '';
+      }
+      calculateAll();
+    }
+
+    function handleManualAge() {
+      manualAgeOverride = true;
+      calculateAll();
+    }
+
+    function handleInput() {
+      calculateAll();
+    }
+
+    function getExemptionAmount() {
+      if (!applyExemption) return 0;
+      if (propertyType === 'commercial') return 1200;
+      if (propertyType === 'residential') return 100000;
+      return 0; // عقارات إضافية
+    }
+
+    function getMaintenanceRate() {
+      return propertyType === 'commercial' ? 0.32 : 0.30;
+    }
+
+    function renderRows(containerId, items) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map(item => `
+        <div class="b-row ${item.cls || ''}">
+          <div class="b-label">
+            <span class="b-name">${item.name}</span>
+            ${item.hint ? `<span class="b-hint">${item.hint}</span>` : ''}
+          </div>
+          <div class="b-val">${item.value}</div>
+        </div>
+      `).join('');
+    }
+
+    function calculateAll() {
+      const area = parseFloat(document.getElementById('area').value) || 0;
+      const bPrice = parseFloat(document.getElementById('buildingPrice').value) || 0;
+      const lPrice = parseFloat(document.getElementById('landPrice').value) || 0;
+      const age = Math.max(0, parseFloat(document.getElementById('buildingAge').value) || 0);
+
+      const maintRate = getMaintenanceRate();
+      const maintPctText = (maintRate * 100).toFixed(0) + '%';
+      const exemptionLimit = getExemptionAmount();
+
+      // --- حساب المبنى ---
+      const bReplacementCost = area * bPrice;
+      const bDepreciationPct = Math.min(100, age * 1.4); // 1.4% سنوياً
+      const bValidityPct = Math.max(0, 100 - bDepreciationPct);
+      const bCapitalValue = bReplacementCost * (bValidityPct / 100);
+      const bAnnualRental = bCapitalValue * 0.05;
+      const bMaintenance = bAnnualRental * maintRate;
+      const bNetRental = Math.max(0, bAnnualRental - bMaintenance);
+      const bAppliedExemption = bNetRental > 0 ? Math.min(bNetRental, exemptionLimit) : 0;
+      const bTaxBase = Math.max(0, bNetRental - exemptionLimit);
+      const bAnnualTax = bTaxBase * 0.10;
+
+      renderRows('buildingRows', [
+        { name: 'إجمالي التكلفة الاستبدالية للمبنى', hint: 'المساحة الإجمالية × سعر متر الإنشاء', value: fmtMoney(bReplacementCost) },
+        { name: 'مجمع الإهلاك السنوي المحسوب', hint: `العمر الزمني (${age} سنة) × 1.4%`, value: fmtPct(bDepreciationPct) },
+        { name: 'نسبة الصلاحية المتبقية للمبنى', hint: '100% − مجمع الإهلاك', value: fmtPct(bValidityPct) },
+        { name: 'القيمة الرأسمالية الحالية للمبنى', hint: 'التكلفة الاستبدالية × نسبة الصلاحية', value: fmtMoney(bCapitalValue) },
+        { name: 'القيمة الإيجارية السنوية الإجمالية (5%)', hint: 'القيمة الرأسمالية × 5%', value: fmtMoney(bAnnualRental) },
+        { name: `مصاريف الصيانة المخصومة (${maintPctText})`, hint: `القيمة الإيجارية × ${maintPctText}`, value: fmtMoney(bMaintenance) },
+        { name: 'صافي القيمة الإيجارية السنوية للمبنى', hint: 'القيمة الإيجارية الإجمالية − مصاريف الصيانة', value: fmtMoney(bNetRental) },
+        { name: 'حد الإعفاء القانوني المقرر', hint: applyExemption ? 'مُفعّل حسب نوع العقار' : 'غير مُفعّل (لا)', value: fmtMoney(exemptionLimit) },
+        { name: 'الوعاء الضريبي السنوي الخاضع للضريبة', hint: 'صافي القيمة الإيجارية − حد الإعفاء', value: fmtMoney(bTaxBase) },
+        { name: 'الضريبة السنوية المستحقة للمبنى (10%)', hint: 'الوعاء الضريبي × 10%', value: fmtMoney(bAnnualTax), cls: 'highlight-building' }
+      ]);
+
+      // --- حساب الأرض المستغلة ---
+      const lReplacementCost = area * lPrice;
+      const lValidityPct = 100; // لا يوجد إهلاك للأرض ونسبة الصلاحية 1
+      const lCapitalValue = lReplacementCost * 1;
+      const lAnnualRental = lCapitalValue * 0.05;
+      const lMaintenance = lAnnualRental * maintRate;
+      const lNetRental = Math.max(0, lAnnualRental - lMaintenance);
+      const lAnnualTax = lNetRental * 0.10;
+
+      renderRows('landRows', [
+        { name: 'إجمالي التكلفة الاستبدالية للأرض المستغلة', hint: 'المساحة الإجمالية × سعر متر الأرض', value: fmtMoney(lReplacementCost) },
+        { name: 'مجمع الإهلاك ونسبة الصلاحية للأرض', hint: 'لا يوجد إهلاك للأرض (نسبة الصلاحية = 1 صحيح)', value: '100.00% (1)' },
+        { name: 'القيمة الرأسمالية للأرض المستغلة', hint: 'التكلفة الاستبدالية × 1 (تساوي التكلفة الاستبدالية)', value: fmtMoney(lCapitalValue) },
+        { name: 'القيمة الإيجارية السنوية للأرض (5%)', hint: 'القيمة الرأسمالية × 5%', value: fmtMoney(lAnnualRental) },
+        { name: `مصاريف الصيانة المخصومة (${maintPctText})`, hint: `القيمة الإيجارية × ${maintPctText}`, value: fmtMoney(lMaintenance) },
+        { name: 'صافي القيمة الإيجارية للأرض المستغلة', hint: 'القيمة الإيجارية − مصاريف الصيانة', value: fmtMoney(lNetRental) },
+        { name: 'الضريبة السنوية المستحقة للأرض المستغلة (10%)', hint: 'صافي القيمة الإيجارية للأرض × 10%', value: fmtMoney(lAnnualTax), cls: 'highlight-land' }
+      ]);
+
+      // --- التجميع النهائي ---
+      const totalGrossTax = bAnnualTax + lAnnualTax;
+      const declarationDiscount = totalGrossTax * 0.10;
+      const netPayableTax = Math.max(0, totalGrossTax - declarationDiscount);
+      const semiAnnualInstallment = netPayableTax / 2;
+
+      document.getElementById('summaryGrid').innerHTML = `
+        <div class="sum-item featured-gross">
+          <div>
+            <span class="sum-badge">إجمالي الربط المستحق للسداد</span>
+            <div class="sum-title">الضريبة المستحقة الإجمالية للأرض والمبنى</div>
+            <div class="sum-sub">ضريبة المبنى + ضريبة الأرض المستغلة</div>
+          </div>
+          <div class="sum-num">${fmtMoney(totalGrossTax)}</div>
+        </div>
+        <div class="sum-item">
+          <div>
+            <div class="sum-title">خصم تقديم الإقرار في الموعد (10%)</div>
+            <div class="sum-sub">حافز الالتزام القانوني 10%</div>
+          </div>
+          <div class="sum-num" style="color:var(--amber);">− ${fmtMoney(declarationDiscount)}</div>
+        </div>
+        <div class="sum-item total-net">
+          <div>
+            <div class="sum-title">صافي الضريبة العقارية السنوية واجبة السداد</div>
+            <div class="sum-sub">بعد خصم تقديم الإقرار</div>
+          </div>
+          <div class="sum-num">${fmtMoney(netPayableTax)}</div>
+        </div>
+        <div class="sum-item" style="grid-column: 1 / -1;">
+          <div>
+            <div class="sum-title">قيمة القسط نصف السنوي (الأول / الثاني)</div>
+            <div class="sum-sub">صافي الضريبة السنوية ÷ 2</div>
+          </div>
+          <div class="sum-num">${fmtMoney(semiAnnualInstallment)}</div>
+        </div>
+      `;
+    }
+
+    function resetForm() {
+      ['area', 'buildingPrice', 'landPrice', 'evalYear', 'buildYear', 'buildingAge'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('ownerName').value = 'شركة الدلتا للسكر';
+      document.getElementById('propertyDesc').value = 'محافظة كفر الشيخ مركز الحامول منطقة الزاوية عقار 45';
+      manualAgeOverride = false;
+      setPropertyType('commercial');
+      setApplyExemption(false);
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️ الوضع النهاري' : '🌙 الوضع الليلي';
+    }
+
+    calculateAll();
+  </script>
+</body>
+</html>
